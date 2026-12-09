@@ -8,6 +8,11 @@ slug = "vendoring-browser-automation-into-agent-skills"
 tags = ["AI", "Claude Code", "Agent Skills", "Playwright", "Patchright", "Automation", "MCP"]
 title = "Vendoring Browser Automation Into My Agent Skills"
 keywords = ["agent skills", "claude code skills", "patchright", "playwright", "chrome devtools mcp", "browser automation", "expenses automation"]
+
+[cover]
+image = "cover-check-auth-body.png"
+alt = "A syntax-highlighted Python function, check_auth_body, from three-bill's contract.py, shown in a dark code window on a purple-to-orange gradient."
+caption = "The fail-closed My3 session check, now a tested Python function instead of a JavaScript snippet in a Markdown file."
 +++
 
 Every month there's a little pile of admin I have to get through. Download the broadband bill from Hyperoptic. Download the phone bill from Three. Grab the Peloton membership receipt. Then file the lot as expense claims before the claim window closes. None of it is hard, all of it is tedious, and it's exactly the kind of thing I'd let slide for three months and then have to do in one grumpy evening.
