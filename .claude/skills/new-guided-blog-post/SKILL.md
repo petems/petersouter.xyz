@@ -133,7 +133,7 @@ Once the full draft is complete:
 
 ## Hugo Front Matter
 
-Use the TOML frontmatter (`+++`) and page-bundle layout from the Blog Posts section of `AGENTS.md`: the post goes in `content/post/YYYY/MM/<slug>/index.md`. Set `draft = true` while drafting, and use a date-only value or a timestamp whose offset matches the recorded time (`+01:00` during BST, `+00:00` during GMT). BST wall-clock time written with `+00:00` or `Z` lands an hour in the future, and Hugo skips the post until then.
+Use the TOML frontmatter (`+++`) and page-bundle layout from the Blog Posts section of `AGENTS.md`: the post goes in `content/post/YYYY/MM/<slug>/index.md`. Set `draft = true` while drafting, and use a date-only value or a timestamp whose offset matches the recorded time (`+01:00` during BST, `+00:00` during GMT); take both from `TZ=Europe/London date +%Y-%m-%dT%H:%M:%S%z` and add the colon to the offset. BST wall-clock time written with `+00:00` or `Z` lands an hour in the future, and Hugo skips the post until then.
 
 ## Communication During Writing
 

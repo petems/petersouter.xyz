@@ -57,7 +57,7 @@ Multiple categories can be combined as an array: `categories = ["Meta", "Bloggin
 
 #### File Path
 
-1. Use the `date` command to get the current date
+1. Get the current UK date with `TZ=Europe/London date +%Y/%m` (the machine may not be on UK time)
 2. Generate a slug: lowercase, hyphenated, descriptive (e.g. `getting-started-with-terraform-modules`)
 3. Check for slug collisions: `grep -r '^slug = "your-new-slug"' content/post/` to ensure no existing post uses the same slug
 4. Post file: `content/post/YYYY/MM/slug/index.md`
@@ -125,7 +125,7 @@ Create the bundle directory and `index.md` directly, as `AGENTS.md` describes.
 +++
 author = "Peter Souter"
 categories = ["Tech"]
-date = YYYY-MM-DDTHH:MM:SS+01:00
+date = YYYY-MM-DDTHH:MM:SS+HH:MM
 description = "A concise SEO description of the post (one sentence)."
 draft = true
 slug = "post-slug-here"
@@ -141,7 +141,7 @@ keywords = ["keyword1", "keyword2"]
 Field rules:
 - `author` is always `"Peter Souter"`
 - `draft` is always `true` (user publishes manually)
-- `date` uses ISO 8601 with the UK offset that matches the recorded time: `+01:00` during BST, `+00:00` during GMT. `date +%z` prints it as `+0100` or `+0000`; add the colon. Writing BST wall-clock time with `+00:00` (or `Z`) puts the post an hour in the future, so Hugo skips it until then
+- `date` uses ISO 8601 with the UK offset that matches the recorded time: `+01:00` during BST, `+00:00` during GMT. Take the clock time and offset together in UK time, whatever the machine's time zone: `TZ=Europe/London date +%Y-%m-%dT%H:%M:%S%z` prints e.g. `2026-12-17T15:04:05+0000`; add the colon to the offset. Writing BST wall-clock time with `+00:00` (or `Z`) puts the post an hour in the future, so Hugo skips it until then
 - `slug` must be unique across all existing posts
 - `description` should be filled for SEO, but can be `""` if unclear
 - `[cover] image` is `""` if no cover image is provided (see Step 4)
