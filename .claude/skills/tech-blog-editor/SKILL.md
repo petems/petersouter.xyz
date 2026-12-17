@@ -164,7 +164,7 @@ When producing the Recommendations Summary:
 
 ## Guidelines
 
-- Be thorough but constructive
+- Be constructive
 - Provide specific examples with line numbers when possible
 - Suggest concrete rewrites, don't just point out problems
 - Consider the target audience (developers, likely familiar with web technologies)

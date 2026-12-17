@@ -144,7 +144,7 @@ status: "Seedling"
 
 ### Garden Conventions
 
-- **Status values**: `Seedling` (new/incomplete) or `Evergreen` (mature/stable)
+- **Status values**: `Seedling` (new/incomplete), `Budding` (has substance, still growing) or `Evergreen` (mature/stable)
 - **Topics**: Each topic is a directory under `content/garden/` — add a `_index.md` for a topic listing page
 - **Cascade settings** in `content/garden/_index.md` hide garden pages from the home list and disable reading time, share buttons, post nav links, and comments
 

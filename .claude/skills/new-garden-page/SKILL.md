@@ -36,8 +36,6 @@ First, figure out where the page goes and what it's called. Then create a branch
 
 #### Existing Garden Topics
 
-#### Existing Garden Topics
-
 List the current topics dynamically — don't rely on a hardcoded list, as topics get added over time:
 
 ```bash

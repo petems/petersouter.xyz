@@ -133,34 +133,7 @@ Once the full draft is complete:
 
 ## Hugo Front Matter
 
-When creating the file, use this structure:
-
-```yaml
----
-author: "Peter Souter"
-date: "YYYY-MM-DD"
-title: "Post Title"
-description: "Brief description for SEO and social sharing"
-draft: true
-categories: ["Category"]
-tags: ["tag1", "tag2", "tag3"]
-keywords: ["keyword1", "keyword2"]
-slug: "post-slug-name"
----
-```
-
-**Important Notes**:
-- Set `draft: true` initially
-- Use `"YYYY-MM-DD"` date format
-- Always include `author: "Peter Souter"`
-- Include `slug`, `categories`, `tags`, and `keywords`
-- Add `thumbnailImage` and `coverImage` if images are available
-
-## File Location
-
-Create posts in: `content/post/[slug-name].md` or `content/post/[slug-name]/index.md`
-
-Where `[slug-name]` is a lowercase, hyphenated version of the topic.
+Use the TOML frontmatter (`+++`) and page-bundle layout from the Blog Posts section of `AGENTS.md`: the post goes in `content/post/YYYY/MM/<slug>/index.md`. Set `draft = true` while drafting, and use a date-only value or an explicit offset, never the `Z` suffix.
 
 ## Communication During Writing
 
@@ -169,35 +142,6 @@ Where `[slug-name]` is a lowercase, hyphenated version of the topic.
 - Be direct about uncertainties ("I'm not sure how technical to get here - should I expand on the implementation details?")
 - Accept revision requests gracefully and adjust
 - When the draft is ready, remind the user to push the branch: `git push -u origin feat/blog/<short-slug>`
-
-## Example Collaborative Flow
-
-```
-User: I want to write about setting up a new CLI tool in Go
-Assistant: Nice — a classic yak-shave post! Let me ask a few things:
-1. What sparked this — a specific problem you were solving?
-2. How deep do you want to go on the Go implementation details?
-3. Is this aimed at Go developers or more general DevOps folks?
-
-User: I needed a quick way to check S3 bucket sizes and couldn't find
-a good tool, so I built one. Aimed at anyone who uses AWS.
-Assistant: Perfect — that gives me a great "through a series of yak-shaves"
-opening. Let me create an outline:
-
-[Creates outline: The problem, Why existing tools didn't cut it,
-Building the thing, How it works, What I learned, What's next]
-
-Starting with the opening hook...
-
-[Drafts opening with the concrete problem that kicked it off]
-
-How does this feel? Should I lean more into the frustration with
-existing tools or jump to the solution faster?
-
-User: More on why the existing options were annoying — set the scene.
-Assistant: Got it — spending more time on the "I tried X and it didn't
-work because..." before getting to the build...
-```
 
 ## Key Principles
 

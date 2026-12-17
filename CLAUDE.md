@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-See [AGENTS.md](AGENTS.md) for all project instructions, commands, architecture, and content conventions.
+@AGENTS.md
 
 This file adds Claude Code-specific notes only.
 
