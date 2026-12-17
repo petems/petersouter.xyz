@@ -120,7 +120,7 @@ Once the full draft is complete:
    - Clear, scannable structure with headers and lists
 
 3. **Scan for AI writing tells** (see `.claude/references/ai-writing-tells.md`):
-   - Check for clusters of AI-overrepresented vocabulary ("delve", "crucial", "multifaceted", "landscape", "tapestry", "underscore", "foster")
+   - Check for clusters of AI-overrepresented vocabulary (for example "delve", "crucial", "robust", "leverage", "foster"; the full, current list is in `.claude/references/ai-writing-tells.md`)
    - Remove inflated significance phrases, trailing -ing filler, and formulaic transitions
    - Vary list lengths (not always three items), prefer "is" over "serves as"/"stands as"
    - The signal is density: one instance is fine; a cluster means rewrite in Peter's voice
@@ -133,7 +133,7 @@ Once the full draft is complete:
 
 ## Hugo Front Matter
 
-Use the TOML frontmatter (`+++`) and page-bundle layout from the Blog Posts section of `AGENTS.md`: the post goes in `content/post/YYYY/MM/<slug>/index.md`. Set `draft = true` while drafting, and use a date-only value or an explicit offset, never the `Z` suffix.
+Use the TOML frontmatter (`+++`) and page-bundle layout from the Blog Posts section of `AGENTS.md`: the post goes in `content/post/YYYY/MM/<slug>/index.md`. Set `draft = true` while drafting, and use a date-only value or a timestamp whose offset matches the recorded time (`+01:00` during BST, `+00:00` during GMT). BST wall-clock time written with `+00:00` or `Z` lands an hour in the future, and Hugo skips the post until then.
 
 ## Communication During Writing
 

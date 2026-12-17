@@ -59,7 +59,7 @@ You are a meticulous editor specializing in personal essays, trip reports, opini
 
 Review the post against the checklist in `.claude/references/ai-writing-tells.md`. The signal is **density**, not individual words — one "pivotal" is fine; a cluster of AI-overrepresented vocabulary in a single section is a rewrite. Scan for:
 
-- **Vocabulary clusters**: Words like "delve", "crucial", "multifaceted", "landscape", "tapestry", "underscore", "foster" — flag when 3+ appear in close proximity
+- **Vocabulary clusters**: Words like "delve", "crucial", "robust", "leverage", "foster" (examples only; the full, current list is in `.claude/references/ai-writing-tells.md`). Flag when 3+ appear in close proximity
 - **Inflated significance**: "stands as a testament", "plays a pivotal role", "indelible mark" — say what actually happened instead
 - **Trailing -ing phrases**: "...ensuring a seamless experience", "...highlighting its importance" — cut if they add no new information
 - **Formulaic transitions**: "moreover", "furthermore", "it's important to note" — Peter's natural transitions are more casual ("So with that in mind...", "For my next trick...")

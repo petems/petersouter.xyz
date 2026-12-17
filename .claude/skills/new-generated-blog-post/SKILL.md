@@ -125,7 +125,7 @@ Create the bundle directory and `index.md` directly, as `AGENTS.md` describes.
 +++
 author = "Peter Souter"
 categories = ["Tech"]
-date = YYYY-MM-DDTHH:MM:SS+00:00
+date = YYYY-MM-DDTHH:MM:SS+01:00
 description = "A concise SEO description of the post (one sentence)."
 draft = true
 slug = "post-slug-here"
@@ -141,7 +141,7 @@ keywords = ["keyword1", "keyword2"]
 Field rules:
 - `author` is always `"Peter Souter"`
 - `draft` is always `true` (user publishes manually)
-- `date` uses ISO 8601 with an explicit offset (`+00:00` or `+01:00`), not the `Z` suffix, which can make posts appear as "future" during BST
+- `date` uses ISO 8601 with the UK offset that matches the recorded time: `+01:00` during BST, `+00:00` during GMT. `date +%z` prints it as `+0100` or `+0000`; add the colon. Writing BST wall-clock time with `+00:00` (or `Z`) puts the post an hour in the future, so Hugo skips it until then
 - `slug` must be unique across all existing posts
 - `description` should be filled for SEO, but can be `""` if unclear
 - `[cover] image` is `""` if no cover image is provided (see Step 4)
@@ -174,7 +174,7 @@ For personal/meta posts, a more narrative flow is fine.
 
 #### Linking
 
-- **Internal links**: Link to existing blog posts where relevant using Hugo's `relref` shortcode, e.g., `[link text]({{< relref "post/YYYY/MM/slug.md" >}})`
+- **Internal links**: Link to existing blog posts where relevant using Hugo's `relref` shortcode, e.g., `[link text]({{< relref "post/YYYY/MM/slug/index.md" >}})`
 - **External links**: Link to authoritative sources (official docs, GitHub repos, RFCs)
 - Use inline markdown links: `[link text](url)`
 
@@ -206,7 +206,7 @@ GitHub Actions will automatically optimise images on commit — no manual compre
 - [ ] Uses TOML format with `+++` delimiters (NOT `---`)
 - [ ] `author = "Peter Souter"` is present
 - [ ] `draft = true`
-- [ ] `date` is valid ISO 8601 with an explicit offset (no `Z` suffix)
+- [ ] `date` is valid ISO 8601 and its offset matches the recorded time (`+01:00` in BST, `+00:00` in GMT)
 - [ ] `slug` is unique (no collision with existing posts)
 - [ ] `categories` uses established values only
 - [ ] Image paths point to real files or are `""`
@@ -215,7 +215,7 @@ GitHub Actions will automatically optimise images on commit — no manual compre
 
 Before finalising, review the draft against `.claude/references/ai-writing-tells.md`. Scan for and eliminate:
 
-- Clusters of AI-overrepresented vocabulary ("delve", "crucial", "multifaceted", "landscape", "tapestry", "underscore", "foster")
+- Clusters of AI-overrepresented vocabulary (for example "delve", "crucial", "robust", "leverage", "foster"; the full, current list is in `.claude/references/ai-writing-tells.md`)
 - Inflated significance phrases ("stands as a testament", "plays a pivotal role")
 - Trailing -ing phrases that add no information ("...ensuring a seamless experience")
 - Formulaic transitions ("moreover", "furthermore", "it's important to note")
