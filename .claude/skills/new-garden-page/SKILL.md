@@ -36,8 +36,6 @@ First, figure out where the page goes and what it's called. Then create a branch
 
 #### Existing Garden Topics
 
-#### Existing Garden Topics
-
 List the current topics dynamically — don't rely on a hardcoded list, as topics get added over time:
 
 ```bash
@@ -148,7 +146,7 @@ What they all have in common: they're concise. If you're writing more than ~500 
 #### Linking
 
 - **Internal garden links**: `[link text](/garden/<topic>/<page-name>/)`
-- **Internal blog links**: `[link text]({{< relref "post/YYYY/MM/slug.md" >}})`
+- **Internal blog links**: `[link text]({{< relref "post/YYYY/MM/slug/index.md" >}})`
 - **External links**: Inline markdown `[link text](url)`
 
 ### Step 4: Handle Images
@@ -176,7 +174,7 @@ If the user provides images, copy them into the page bundle directory.
 
 Review the draft against `.claude/references/ai-writing-tells.md`. Garden pages are short, so even a small cluster stands out. Watch for:
 
-- AI vocabulary ("delve", "crucial", "landscape", "foster"): replace with plain language
+- AI vocabulary (for example "delve", "crucial", "landscape", "foster"; full list in `.claude/references/ai-writing-tells.md`): replace with plain language
 - Inflated significance: garden pages are casual; nothing needs to "stand as a testament"
 - Formulaic transitions: in a short page, "moreover" and "furthermore" stick out badly
 - Promotional tone: no "stunning", "groundbreaking", "renowned"

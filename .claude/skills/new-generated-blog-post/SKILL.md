@@ -9,18 +9,18 @@ user-invocable: true
 ## Blog Conventions
 
 - **Site URL**: https://petersouter.xyz/
-- **Hugo theme**: tranquilpeak
-- **Post files**: `content/post/YYYY/MM/slug.md` (flat files, NOT page bundles)
-- **Image files**: `static/images/YYYY/MM/` (separate from content)
+- **Hugo theme**: PaperMod
+- **Post files**: page bundles at `content/post/YYYY/MM/slug/index.md`
+- **Image files**: inline images live in the post bundle; cover images go under `static/images/YYYY/MM/`
 - **Frontmatter**: TOML (`+++` delimiters, NOT YAML `---`)
 - **Permalinks**: `/:title/` (title-based, no dates in URLs)
 - **Language**: British English (`en-uk`)
 
 ---
 
-## Mandatory Execution Flow
+## Execution Flow
 
-Each step must be completed before proceeding to the next. No steps may be skipped.
+Work through these steps in order.
 
 ---
 
@@ -57,11 +57,11 @@ Multiple categories can be combined as an array: `categories = ["Meta", "Bloggin
 
 #### File Path
 
-1. Use the `date` command to get the current date
+1. Get the current UK date with `TZ=Europe/London date +%Y/%m` (the machine may not be on UK time)
 2. Generate a slug: lowercase, hyphenated, descriptive (e.g. `getting-started-with-terraform-modules`)
 3. Check for slug collisions: `grep -r '^slug = "your-new-slug"' content/post/` to ensure no existing post uses the same slug
-4. Post file: `content/post/YYYY/MM/slug.md`
-5. Image directory (if needed): `static/images/YYYY/MM/`
+4. Post file: `content/post/YYYY/MM/slug/index.md`
+5. Cover image directory (if needed): `static/images/YYYY/MM/`
 
 ---
 
@@ -117,7 +117,7 @@ Record existing posts for use in adding internal links during Step 3. Look for t
 
 ### Step 3: Create the Post File
 
-**Do NOT use `hugo new`** — while the project CLAUDE.md documents `hugo new post/...` as a general convention, the default archetype generates YAML frontmatter (`---` delimiters). All existing blog posts use TOML frontmatter (`+++` delimiters), so this skill creates the file directly to ensure consistency. If the archetype is updated to use TOML in the future, this guidance should be revisited.
+Create the bundle directory and `index.md` directly, as `AGENTS.md` describes.
 
 #### Frontmatter Template (TOML)
 
@@ -125,25 +125,26 @@ Record existing posts for use in adding internal links during Step 3. Look for t
 +++
 author = "Peter Souter"
 categories = ["Tech"]
-date = YYYY-MM-DDTHH:MM:SSZ
+date = YYYY-MM-DDTHH:MM:SS+HH:MM
 description = "A concise SEO description of the post (one sentence)."
 draft = true
 slug = "post-slug-here"
 tags = ["Tag1", "Tag2", "Tag3"]
 title = "Post Title Here"
 keywords = ["keyword1", "keyword2"]
-thumbnailImage = ""
-coverImage = ""
+
+[cover]
+  image = ""
 +++
 ```
 
 Field rules:
 - `author` is always `"Peter Souter"`
 - `draft` is always `true` (user publishes manually)
-- `date` uses ISO 8601 with UTC timezone suffix `Z` (not `+00:00` or `+08:00`)
+- `date` uses ISO 8601 with the UK offset that matches the recorded time: `+01:00` during BST, `+00:00` during GMT. Take the clock time and offset together in UK time, whatever the machine's time zone: `TZ=Europe/London date +%Y-%m-%dT%H:%M:%S%z` prints e.g. `2026-12-17T15:04:05+0000`; add the colon to the offset. Writing BST wall-clock time with `+00:00` (or `Z`) puts the post an hour in the future, so Hugo skips it until then
 - `slug` must be unique across all existing posts
 - `description` should be filled for SEO, but can be `""` if unclear
-- `thumbnailImage` and `coverImage` are `""` if no images provided (see Step 4)
+- `[cover] image` is `""` if no cover image is provided (see Step 4)
 
 #### Writing Style
 
@@ -173,7 +174,7 @@ For personal/meta posts, a more narrative flow is fine.
 
 #### Linking
 
-- **Internal links**: Link to existing blog posts where relevant using Hugo's `relref` shortcode, e.g., `[link text]({{< relref "post/YYYY/MM/slug.md" >}})`
+- **Internal links**: Link to existing blog posts where relevant using Hugo's `relref` shortcode, e.g., `[link text]({{< relref "post/YYYY/MM/slug/index.md" >}})`
 - **External links**: Link to authoritative sources (official docs, GitHub repos, RFCs)
 - Use inline markdown links: `[link text](url)`
 
@@ -189,17 +190,10 @@ For personal/meta posts, a more narrative flow is fine.
 
 No image generation. If the user provides images:
 
-1. Create directory: `mkdir -p static/images/YYYY/MM/`
-2. Place images there with descriptive kebab-case names
-3. Naming convention:
-   - Thumbnail: `descriptive-name.jpg`
-   - Cover (wider version): `descriptive-name-cover.jpg`
-4. Set frontmatter paths:
-   - `thumbnailImage = "/images/YYYY/MM/descriptive-name.jpg"`
-   - `coverImage = "/images/YYYY/MM/descriptive-name-cover.jpg"`
-5. In-body images: `![descriptive alt text](/images/YYYY/MM/filename.ext)`
+1. Inline images: place them in the post bundle with descriptive kebab-case names and reference by filename: `![descriptive alt text](filename.ext)`
+2. Cover image: place it in `static/images/YYYY/MM/` and set `[cover] image = "/images/YYYY/MM/descriptive-name.jpg"`
 
-If no images are available, leave `thumbnailImage` and `coverImage` as `""`.
+If no cover image is available, leave `[cover] image` as `""`.
 
 GitHub Actions will automatically optimise images on commit — no manual compression needed.
 
@@ -212,7 +206,7 @@ GitHub Actions will automatically optimise images on commit — no manual compre
 - [ ] Uses TOML format with `+++` delimiters (NOT `---`)
 - [ ] `author = "Peter Souter"` is present
 - [ ] `draft = true`
-- [ ] `date` is valid ISO 8601 with `Z` suffix
+- [ ] `date` is valid ISO 8601 and its offset matches the recorded time (`+01:00` in BST, `+00:00` in GMT)
 - [ ] `slug` is unique (no collision with existing posts)
 - [ ] `categories` uses established values only
 - [ ] Image paths point to real files or are `""`
@@ -221,7 +215,7 @@ GitHub Actions will automatically optimise images on commit — no manual compre
 
 Before finalising, review the draft against `.claude/references/ai-writing-tells.md`. Scan for and eliminate:
 
-- Clusters of AI-overrepresented vocabulary ("delve", "crucial", "multifaceted", "landscape", "tapestry", "underscore", "foster")
+- Clusters of AI-overrepresented vocabulary (for example "delve", "crucial", "robust", "leverage", "foster"; the full, current list is in `.claude/references/ai-writing-tells.md`)
 - Inflated significance phrases ("stands as a testament", "plays a pivotal role")
 - Trailing -ing phrases that add no information ("...ensuring a seamless experience")
 - Formulaic transitions ("moreover", "furthermore", "it's important to note")
@@ -258,6 +252,6 @@ The post is only considered complete after confirming there are no build errors.
 #### Next Steps (suggest to user)
 
 - Preview: `hugo server --buildDrafts` then visit `http://localhost:1313/slug-name/`
-- Commit: `git add content/post/YYYY/MM/slug.md static/images/YYYY/MM/` (if images added)
+- Commit: `git add content/post/YYYY/MM/slug/ static/images/YYYY/MM/` (the latter only if a cover image was added)
 - Commit message: `feat(blog): add draft post about [topic]`
 - Push: `git push -u origin feat/blog/<short-slug>`

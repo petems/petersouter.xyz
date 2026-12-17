@@ -235,16 +235,16 @@ Peter modulates tone based on content:
 
 Standard fields for posts:
 - `author`, `date`, `title`, `categories`, `tags`, `draft`, `slug`
-- Newer posts include: `description`, `thumbnailImage`, `coverImage`, `keywords`
-- Images stored in `/images/YYYY/MM/` path structure
+- Newer posts include: `description`, `keywords`, and a `[cover]` table with `image`
+- Inline images live in the post bundle next to `index.md`; cover images go under `static/images/YYYY/MM/` and are referenced as `/images/YYYY/MM/...`
 
 ## Blog Infrastructure
 
-- Hugo-based static site with tranquilpeak theme
+- Hugo-based static site with the PaperMod theme
 - Hosted on AWS S3 with CloudFront CDN
 - Deployed via GitHub Actions
 - Content in `content/post/` directory
-- Posts use `content/post/[slug-name].md` or `content/post/[slug-name]/index.md` format
+- Posts are page bundles at `content/post/YYYY/MM/<slug>/index.md`
 
 ## Practical Application
 
