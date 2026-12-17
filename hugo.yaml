@@ -122,3 +122,63 @@ outputs:
   page:
     - "HTML"
     - "Markdown"
+
+deployment:
+  # Never delete remote files missing from the build (matches go3up behaviour).
+  # The bucket still serves legacy URLs and images from older site versions.
+  maxDeletes: 0
+  # Upload images and fingerprinted assets before everything else, so a new
+  # HTML page never references a file that isn't in the bucket yet. This only
+  # orders uploads and doesn't stop on failure, so CI goes further and deploys
+  # in two phases (scripts/split-deploy-phases.sh). The order still applies to
+  # a manual `hugo deploy`.
+  order:
+    - '\.(png|jpe?g|gif|webp|svg|ico|ttf|woff2?|eot)$'
+    - '\.[0-9a-f]{64}\.(js|css)$'
+  targets:
+    - name: "production"
+      url: "s3://petersouter.xyz?region=eu-west-1"
+  # Compression: CloudFront compresses text types on the fly, using Brotli or
+  # gzip depending on what each visitor supports. It skips any object that
+  # already has a Content-Encoding, so only gzip here the types CloudFront
+  # won't compress itself (text/markdown, image/x-icon). Images and fonts are
+  # already compressed, and gzipping them makes most of them bigger.
+  # Changing a header here does not re-upload unchanged files: run the deploy
+  # workflow manually with "force" ticked to apply it to every file in the
+  # build. Older files kept in the bucket (deletes are off) keep old headers.
+  matchers:
+    # First matching matcher wins, so fingerprinted assets must come first.
+    # Fingerprinted CSS/JS (content hash in URL): cache forever
+    - pattern: '^.+\.[0-9a-f]{64}\.(js|css)$'
+      cacheControl: "max-age=31536000, public, immutable"
+    # Other CSS/JS (stable URLs): one week, so replacements propagate
+    - pattern: '^.+\.(js|css)$'
+      cacheControl: "max-age=604800, public"
+    # Favicon: CloudFront doesn't compress image/x-icon
+    - pattern: '^.+\.ico$'
+      cacheControl: "max-age=604800, public"
+      gzip: true
+    # Images and fonts: one week
+    - pattern: '^.+\.(png|jpg|jpeg|gif|svg|webp|ttf|woff|woff2|eot)$'
+      cacheControl: "max-age=604800, public"
+    # HTML pages: always revalidate
+    - pattern: '^.+\.html$'
+      cacheControl: "public, no-cache"
+    # Markdown copies of pages: same freshness as HTML. CloudFront doesn't
+    # compress text/markdown, and the charset keeps non-ASCII text readable.
+    - pattern: '^.+\.md$'
+      cacheControl: "public, no-cache"
+      contentType: "text/markdown; charset=utf-8"
+      gzip: true
+    # Hugo maps every .xml file to RSS, so set the right type for non-feeds
+    - pattern: '(^|/)(sitemap|browserconfig)\.xml$'
+      cacheControl: "max-age=3600, public"
+      contentType: "application/xml"
+    # Plain text (robots.txt, .well-known/security.txt, Bluesky handle check):
+    # RFC 9116 requires security.txt to be text/plain with charset=utf-8
+    - pattern: '(\.txt|^\.well-known/atproto-did)$'
+      cacheControl: "max-age=3600, public"
+      contentType: "text/plain; charset=utf-8"
+    # XML feeds and JSON data: one hour
+    - pattern: '^.+\.(xml|json)$'
+      cacheControl: "max-age=3600, public"

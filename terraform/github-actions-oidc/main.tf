@@ -59,11 +59,12 @@ resource "aws_iam_role" "github_actions" {
         }
         Action = "sts:AssumeRoleWithWebIdentity"
         Condition = {
+          # Only master can assume this role: PRs, other branches and manual
+          # runs on other branches are refused. Uses GitHub's default subject
+          # format; a job that sets `environment:` gets a different subject.
           StringEquals = {
             "token.actions.githubusercontent.com:aud" : "sts.amazonaws.com"
-          }
-          StringLike = {
-            "token.actions.githubusercontent.com:sub" : "repo:${var.github_repository}:*"
+            "token.actions.githubusercontent.com:sub" : "repo:${var.github_repository}:ref:refs/heads/master"
           }
         }
       }
@@ -100,8 +101,9 @@ resource "aws_iam_role_policy" "s3_deployment" {
         Action = [
           "s3:PutObject",
           "s3:PutObjectAcl",
-          "s3:GetObject",
-          "s3:DeleteObject"
+          "s3:GetObject"
+          # No s3:DeleteObject: deploys never delete (maxDeletes: 0), because
+          # the bucket still serves legacy URLs and images
         ]
         Resource = [
           "arn:aws:s3:::${var.s3_bucket_name}/*"

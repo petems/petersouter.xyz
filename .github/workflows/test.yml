@@ -38,3 +38,25 @@ jobs:
       - name: Tests passed
         run: |
           echo "✅ All tests passed successfully!"
+
+  # Runs hugo deploy against a local folder (no AWS access) and checks the
+  # S3 headers it would set. Uses the same image as the deploy workflow, so
+  # it also fails if that image ever loses the deploy command.
+  deploy-headers:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      # The Hugo image runs as uid 1000, so let it write to the checkout
+      - name: Make workspace writable for the Hugo container
+        run: chmod -R a+rwX "$GITHUB_WORKSPACE"
+
+      - name: Check hugo deploy headers
+        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
+        with:
+          entrypoint: sh
+          args: scripts/check-deploy-headers.sh

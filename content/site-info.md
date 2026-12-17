@@ -49,7 +49,7 @@ technologies used on this site.
 </details>
 <details>
   <summary>GitHub Actions deploys my website <u><a target="_blank" href="https://github.com/petems/petersouter.xyz/actions">Build History</a></u>.</summary>
-  <p>GitHub Actions is a CI/CD platform that automatically builds and deploys this site on every commit to the master branch. The workflow builds the Hugo site and uploads changed files to S3 using <a target="_blank" href="https://github.com/petems/go3up">go3up</a>, an intelligent S3 uploader that only uploads files that have changed based on MD5 checksums. Authentication uses AWS OIDC for secure, temporary credentials without storing static AWS keys.</p>
+  <p>GitHub Actions is a CI/CD platform that automatically builds and deploys this site on every commit to the master branch. The workflow builds the Hugo site and uploads changed files to S3 with Hugo's built-in <a target="_blank" href="https://gohugo.io/host-and-deploy/deploy-with-hugo/">hugo deploy</a> command, which compares checksums and only uploads files that have changed. Authentication uses AWS OIDC for secure, temporary credentials without storing static AWS keys.</p>
 </details>
 <details>
   <summary>User tracking is enabled and provided by <u><a target="_blank" href="https://www.google.com/analytics/">Google Analytics</a></u>.</summary>
