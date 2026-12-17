@@ -16,6 +16,14 @@ cover. Everything runs locally with the bundled `scripts/code-cover.sh`. Never
 paste code into carbon.now.sh or any other web service: snippets can come from
 private repos.
 
+## Example Output
+
+![Example cover: a syntax-highlighted Python function, gradient, from this skill's scripts/compose.py, in a dark Dracula code window with traffic-light buttons on a purple-to-orange sunset gradient.](examples/example-cover.png)
+
+`examples/example-cover.png` was made with this skill's own workflow: lines 28-38
+of `scripts/compose.py`, `-l python -g sunset`, default width (1800x918). Use it
+as the reference for what a finished cover should look like.
+
 ## Prerequisites
 
 - `freeze` (charmbracelet): `command -v freeze`, else `brew install charmbracelet/tap/freeze`
@@ -63,7 +71,7 @@ splicing it into the command, so odd filenames can't be read as shell syntax:
 
 ```bash
 src='path/to/file.py'
-{ echo "# path/to/file.py"; sed -n 128,152p -- "$src"; } > "WORK/snippet.py"
+{ echo "# path/to/file.py"; sed -n 128,152p "$src"; } > "WORK/snippet.py"
 ```
 
 ### 2. Render
@@ -82,7 +90,8 @@ The theme is always Dracula and the font Menlo. It prints `<path> <W>x<H>` on su
 
 ### 3. Check It Looks Right
 
-Read the PNG with the Read tool and look at it. Check:
+Read the PNG with the Read tool and look at it, comparing it with
+`examples/example-cover.png` if unsure what "right" looks like. Check:
 
 - No lines cut off or wrapped badly (if they are, shorten the snippet or raise `-w`)
 - Operators show as typed: `!=` and `->`, not `≠` and `→`
