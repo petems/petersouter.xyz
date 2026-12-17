@@ -42,7 +42,7 @@ Work out which post the image is for (usually the one on the current branch:
 Then choose the code:
 
 - **User gave code or a file:** use that.
-- **User pointed at a repo:** prefer real source over shell commands. A good
+- **User pointed at a repo:** prefer public repos, and real source over shell commands. A good
   cover snippet is one function or block (roughly 12-30 lines, under ~90
   characters wide) that the post actually talks about, ideally the gotcha or
   the "aha" bit. Suggest one or two candidates if it is not obvious, and ask.
@@ -56,6 +56,15 @@ Rules for the snippet:
   language's comment syntax (`# three_bill/contract.py`, `// cmd/root.go`).
 - **No secrets or personal data.** Scan for tokens, keys, account numbers,
   emails, internal hostnames. If anything turns up, pick another snippet or ask.
+- **Cleared for publication.** The image ends up on a public blog (and on PR
+  preview deploys before that), so treat it as publishing the code. Check where
+  it comes from: `gh repo view --json visibility -q .visibility` in the source
+  repo, or the remote URL. If the repo is public, carry on. If it is private,
+  internal, a work repo, has no remote, or you can't tell, stop and show the
+  user the exact snippet, including the path label, and ask whether that code
+  and path are cleared to publish. Only continue on an explicit yes for that
+  exact snippet; a scan finding nothing is not clearance. If they change the
+  snippet later, ask again.
 
 Make a private scratch directory for this run (never a fixed `/tmp` path, so
 runs can't clobber each other and private code isn't left world-readable):
@@ -101,13 +110,29 @@ Show the user and offer changes (different snippet, gradient, width) before goin
 
 ### 4. Add It to the Post
 
-Posts are page bundles, so the image goes next to `index.md`:
+Posts are page bundles, so the image goes next to `index.md`. Name it
+`cover-<what-the-code-is>.png` in kebab-case (e.g. `cover-check-auth-body.png`).
+
+Before copying anything, check both of these:
+
+- Does the post's frontmatter already have a `[cover]` table?
+- Does the destination file already exist?
+
+If either is true, ask the user before going further. Never overwrite an
+existing image: if they want to replace the cover, pick a new filename (e.g.
+add `-v2`) and point `[cover]` at it, leaving the old file for them to delete.
+That way, declining, or changing their mind, leaves the current cover and any
+uncommitted edits to it untouched.
+
+Copy with a guard so an existing file is never replaced, and only remove the
+scratch directory once the copy has worked:
 
 ```bash
-cp -- "WORK/cover.png" "content/post/YYYY/MM/<dir>/cover-<short-name>.png" && rm -rf -- "WORK"
+dest='content/post/YYYY/MM/<dir>/cover-<short-name>.png'
+if [ -e "$dest" ]; then echo "EXISTS, not copied: $dest" >&2; else cp -- "WORK/cover.png" "$dest" && rm -rf -- "WORK"; fi
 ```
 
-Name it `cover-<what-the-code-is>.png` in kebab-case (e.g. `cover-check-auth-body.png`).
+If it prints `EXISTS`, stop and ask as above.
 
 Add or update the `[cover]` table at the end of the TOML frontmatter (just before
 the closing `+++`), matching existing posts:
@@ -121,7 +146,8 @@ caption = "One sentence tying the code to the post."
 
 - `alt` describes what is in the image: language, function or file name, the look.
 - `caption` is optional; keep it in Peter's voice, British English, no em or en dashes.
-- If the post already has a `[cover]`, ask before replacing it.
+- If the post already has a `[cover]`, you should already have asked (see above);
+  don't edit it without a yes.
 
 ### 5. Verify the Build
 
