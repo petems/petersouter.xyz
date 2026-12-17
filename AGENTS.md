@@ -98,7 +98,7 @@ keywords = ["keyword1", "keyword2"]
 ### Images in Posts
 
 - **Inline images**: Place in the post bundle directory, reference by filename: `![alt text](image.png)`
-- **Cover images**: Use the `[cover]` section with a path under `/images/` (stored in `static/images/`)
+- **Cover images**: Use the `[cover]` section. Either put the image in the post bundle and reference it by filename (`image = "cover-name.png"`; PaperMod finds and resizes bundle images), or store it in `static/images/YYYY/MM/` and use a path under `/images/`
 
 ## Content Management — Garden
 

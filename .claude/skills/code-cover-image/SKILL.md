@@ -20,8 +20,9 @@ private repos.
 
 - `freeze` (charmbracelet): `command -v freeze`, else `brew install charmbracelet/tap/freeze`
 - `uv` (supplies Pillow through `uvx`): `command -v uvx`, else `brew install uv`
+- `timeout` (GNU coreutils; macOS doesn't ship it): `command -v timeout || command -v gtimeout`, else `brew install coreutils`
 
-If either is missing, tell the user the install command and stop.
+If any is missing, tell the user the install command and stop.
 
 ## Steps
 
@@ -48,16 +49,27 @@ Rules for the snippet:
 - **No secrets or personal data.** Scan for tokens, keys, account numbers,
   emails, internal hostnames. If anything turns up, pick another snippet or ask.
 
-Write the snippet to a fresh scratch directory, not into the repo:
+Make a private scratch directory for this run (never a fixed `/tmp` path, so
+runs can't clobber each other and private code isn't left world-readable):
 
 ```bash
-mkdir -p /tmp/code-cover && { echo "# path/to/file.py"; sed -n 128,152p path/to/file.py; } > /tmp/code-cover/snippet.py
+mktemp -d -t code-cover
+```
+
+Shell variables don't persist between tool calls, so note the printed path and
+use it literally as `WORK` below. Write the snippet there, not into the repo.
+Quote every path, and put the source path in a quoted variable rather than
+splicing it into the command, so odd filenames can't be read as shell syntax:
+
+```bash
+src='path/to/file.py'
+{ echo "# path/to/file.py"; sed -n 128,152p -- "$src"; } > "WORK/snippet.py"
 ```
 
 ### 2. Render
 
 ```bash
-"<this skill's base directory>/scripts/code-cover.sh" /tmp/code-cover/snippet.py /tmp/code-cover/cover.png -l python -g sunset
+"<this skill's base directory>/scripts/code-cover.sh" "WORK/snippet.py" "WORK/cover.png" -l python -g sunset
 ```
 
 Options:
@@ -83,7 +95,7 @@ Show the user and offer changes (different snippet, gradient, width) before goin
 Posts are page bundles, so the image goes next to `index.md`:
 
 ```bash
-cp /tmp/code-cover/cover.png content/post/YYYY/MM/<dir>/cover-<short-name>.png
+cp -- "WORK/cover.png" "content/post/YYYY/MM/<dir>/cover-<short-name>.png" && rm -rf -- "WORK"
 ```
 
 Name it `cover-<what-the-code-is>.png` in kebab-case (e.g. `cover-check-auth-body.png`).
