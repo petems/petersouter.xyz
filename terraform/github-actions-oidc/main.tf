@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.16.6"
+  required_version = ">= 1.17.3"
 
   backend "s3" {
     bucket       = "petersouter.xyz-terraform-state"
