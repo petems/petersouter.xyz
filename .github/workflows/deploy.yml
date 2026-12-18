@@ -96,7 +96,7 @@ jobs:
           args: scripts/check-deploy-headers.sh
 
       # Assets go up first and pages only if that succeeded, so a failed
-      # upload never leaves a live page linking to a missing file
+      # asset upload never leaves a live page linking to a missing asset
       - name: Split build into assets and pages
         run: sh scripts/split-deploy-phases.sh "$SOURCE_DIR" deploy-assets deploy-pages
 
