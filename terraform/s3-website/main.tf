@@ -247,10 +247,13 @@ resource "aws_cloudfront_distribution" "website_distribution" {
 
   aliases = [var.dns_record, var.alt_dns_record]
 
+  # Serve the custom 404 page with a real 404 status. A 200 here would make
+  # every missing URL look like a valid page to browsers and search engines
+  # (a "soft 404").
   custom_error_response {
     error_code            = "404"
     error_caching_min_ttl = "360"
-    response_code         = "200"
+    response_code         = "404"
     response_page_path    = "/404.html"
   }
 
