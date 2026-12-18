@@ -1,5 +1,9 @@
 # Spec 005: Replace go3up with hugo deploy
 
+## Status
+
+Done. Shipped in #132 and #215 (December 2026). See [Outcome](#outcome) and issue #216 for the full summary.
+
 ## Summary
 
 Replace the Docker-based `go3up` S3 upload tool with Hugo's built-in `hugo deploy` command, simplifying the CI pipeline and eliminating an external dependency.
@@ -161,6 +165,20 @@ curl -I https://petersouter.xyz
 # Check S3 object metadata (cache-control headers)
 aws s3api head-object --bucket petersouter.xyz --key index.html
 ```
+
+## Outcome
+
+The migration shipped, with some changes from the plan above once it met real-world conditions:
+
+- **Hugo build:** the plan assumed any Hugo binary could run `hugo deploy`. Only `withdeploy` builds can, and `peaceiris/actions-hugo` installs the standard build, so CI runs Hugo's official image (`ghcr.io/gohugoio/hugo`) instead.
+- **Deletes:** the plan suggested starting with the default `maxDeletes` of 256 and raising it later. Deletes are off for good (`maxDeletes: 0`), because the bucket still serves legacy URLs and images that aren't in the build.
+- **Compression:** text files are uploaded uncompressed so CloudFront can serve Brotli or gzip. Only Markdown and the favicon are gzipped at upload, since CloudFront doesn't compress those types. Images aren't gzipped.
+- **Content types:** `hugo.yaml` matchers fix types Hugo gets wrong or leaves out: `sitemap.xml` and `browserconfig.xml` (Hugo labels all `.xml` as RSS), Markdown copies of pages, `security.txt` and the Bluesky `atproto-did` file.
+- **Upload safety:** CI uploads in two phases, assets then pages, so a failed asset upload never leaves a page linking to a missing asset. Pages all upload in one phase, so a failure partway through that phase can still leave some pages updated and others not until the next successful run. Runs are serialized in trigger order, and a run skips writing if its commit is no longer the tip of `master`.
+- **Header changes:** `hugo deploy` only re-uploads files whose contents changed, so header changes need a manual forced run (`gh workflow run deploy.yml -f force=true`). A push that arrives while a forced run is still queued replaces it, so check the forced run actually ran and re-run it if not. CloudFront can also keep old headers after revalidating unchanged files, which needed a manual invalidation.
+- **Security:** the AWS deploy role only trusts `master`, only the deploy job can request a token, and the role has no `s3:DeleteObject`.
+- **Checks:** `scripts/check-deploy-headers.sh` checks the headers against a local `file://` deploy on every PR and before each deploy.
+- **Related fix:** CloudFront now returns a real 404 status for missing pages (#215).
 
 ## References
 

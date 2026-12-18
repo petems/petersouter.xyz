@@ -38,7 +38,7 @@ This directory contains GitHub Actions workflows for automated testing and deplo
    - Splits the build into assets and pages (`scripts/split-deploy-phases.sh`)
    - Skips the rest if the commit is no longer the tip of `master` (a newer run deploys it)
    - Configures AWS credentials via OIDC (only this job can request a token, and AWS only accepts `master`)
-   - Uploads changed assets to S3 with `hugo deploy`, then pages only if that succeeded, so a failed upload never leaves a page linking to a missing file (settings in the `deployment` section of `hugo.yaml`)
+   - Uploads changed assets to S3 with `hugo deploy`, then pages only if that succeeded, so a failed asset upload never leaves a page linking to a missing asset (settings in the `deployment` section of `hugo.yaml`)
 
 Runs go one at a time per branch, queued in the order they were triggered (concurrency is set on the whole workflow, not the deploy job, so the order doesn't depend on which run's tests finish first). A running upload is never cancelled; a newer run waits, and replaces any older run that's still waiting, so the newest `master` commit always deploys.
 
