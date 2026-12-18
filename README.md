@@ -52,7 +52,7 @@ The site uses the following AWS services (managed via Terraform in `terraform/s3
 - Workflow: `.github/workflows/deploy.yml`
 - Triggers on push to `master` branch
 - Uses Hugo v0.168.0 (extended) for builds
-- Deploys via `go3up` with MD5 caching
+- Deploys via `hugo deploy`, which uploads only changed files
 - OIDC authentication (no static AWS keys)
 - View deployments: https://github.com/petems/petersouter.xyz/actions
 

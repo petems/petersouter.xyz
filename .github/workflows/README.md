@@ -23,7 +23,8 @@ This directory contains GitHub Actions workflows for automated testing and deplo
 ### deploy.yml - Production Deployment
 
 **Triggers:**
-- Push to `master` branch only
+- Push to `master` branch
+- Manual run (`workflow_dispatch`), with an optional "force" re-upload
 
 **What it does:**
 1. **Test Job:**
@@ -32,11 +33,16 @@ This directory contains GitHub Actions workflows for automated testing and deplo
 
 2. **Build and Deploy Job** (runs after test job passes):
    - Checks out code with submodules
-   - Sets up Hugo 0.168.0
-   - Builds the static site
-   - Configures AWS credentials via OIDC
-   - Uploads to S3 using go3up
-   - Caches go3up state for faster future deployments
+   - Builds the site in Hugo's official image (`ghcr.io/gohugoio/hugo:v0.168.0`), which includes the deploy command
+   - Checks the S3 headers with `scripts/check-deploy-headers.sh`
+   - Splits the build into assets and pages (`scripts/split-deploy-phases.sh`)
+   - Skips the rest if the commit is no longer the tip of `master` (a newer run deploys it)
+   - Configures AWS credentials via OIDC (only this job can request a token, and AWS only accepts `master`)
+   - Uploads changed assets to S3 with `hugo deploy`, then pages only if that succeeded, so a failed upload never leaves a page linking to a missing file (settings in the `deployment` section of `hugo.yaml`)
+
+Runs go one at a time per branch, queued in the order they were triggered (concurrency is set on the whole workflow, not the deploy job, so the order doesn't depend on which run's tests finish first). A running upload is never cancelled; a newer run waits, and replaces any older run that's still waiting, so the newest `master` commit always deploys.
+
+**Manual run:** run the workflow from the Actions tab (or `gh workflow run deploy.yml -f force=true`) with "force" ticked to re-upload every file in the current build. Do this after changing headers in `hugo.yaml`, since `hugo deploy` only re-uploads files whose contents changed. Older files kept in the bucket because deletes are off aren't in the build, so they keep their old headers. Deploys only run from `master`, including manual runs.
 
 **Purpose:** Deploys the website to production (S3/CloudFront) only after tests pass.
 
@@ -112,7 +118,8 @@ npm run test:watch
 1. Check if tests passed (they run first)
 2. Check AWS credentials are valid
 3. Check S3 bucket permissions
-4. Review go3up logs in the deployment step
+4. Review the `hugo deploy` output in the "Deploy assets to S3" and "Deploy pages to S3" steps. "Skipping N deletes" in the pages step is expected.
+5. If the run says it skipped the deploy because master moved on, the newer commit's run deploys instead
 
 ## CI Best Practices
 

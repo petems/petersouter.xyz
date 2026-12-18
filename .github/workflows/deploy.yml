@@ -3,10 +3,32 @@ name: Deploy to S3
 on:
   push:
     branches: [ master ]
+  # Manual run from the Actions tab (master only, see the job's `if`). Tick
+  # "force" to re-upload every file in the current build, which is needed
+  # after changing headers in the deployment section of hugo.yaml (hugo deploy
+  # only re-uploads files whose contents changed). Older files kept in the
+  # bucket because deletes are off are not in the build, so keep their headers.
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Re-upload every file in the current build (applies header changes to them)'
+        type: boolean
+        default: false
 
+# Only the deploy job gets an OIDC token (see its permissions)
 permissions:
-  id-token: write   # Required for OIDC authentication
   contents: read
+
+# One run at a time per branch, so production deploys never overlap. This is
+# set on the whole workflow rather than the deploy job so runs queue in the
+# order they were triggered, not the order their tests finish. A running
+# deploy is never cancelled; a newer run waits and replaces any older run
+# still waiting, so the newest master commit always gets deployed. Keyed by
+# branch so a manual run on another branch (where the deploy job is skipped)
+# can't replace a waiting master run.
+concurrency:
+  group: production-deploy-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -33,11 +55,18 @@ jobs:
 
   build-and-deploy:
     needs: test
+    # Only deploy master. A manual run can pick any branch; this skips the job
+    # there, and the AWS role's trust policy also only accepts master
+    # (terraform/github-actions-oidc).
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write   # Required for OIDC authentication
 
     env:
       SOURCE_DIR: public
-      S3_BUCKET: petersouter.xyz
       S3_REGION: eu-west-1
 
     steps:
@@ -47,56 +76,77 @@ jobs:
           submodules: true
           fetch-depth: 0
 
-      - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
-        with:
-          hugo-version: '0.168.0'
-          extended: true
+      # Hugo's official image is built with the "withdeploy" tag. The standard
+      # release archives (and peaceiris/actions-hugo) don't include the deploy
+      # command. The image runs as uid 1000, so let it write to the checkout.
+      - name: Make workspace writable for the Hugo container
+        run: chmod -R a+rwX "$GITHUB_WORKSPACE"
 
       - name: Build site
-        run: hugo --destination "$SOURCE_DIR"
-
-      # go3up configuration files (.go3up.json, .go3up.txt) are in repository root
-      # and will be automatically discovered by go3up
-
-      - name: Restore go3up cache
-        uses: actions/cache@v6
+        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
         with:
-          path: .go3up.txt
-          key: go3up-cache-${{ github.sha }}
-          restore-keys: |
-            go3up-cache-
+          entrypoint: hugo
+          args: --destination ${{ env.SOURCE_DIR }}
+
+      # Stop before touching S3 if the deploy headers in hugo.yaml are wrong
+      - name: Check hugo deploy headers
+        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
+        with:
+          entrypoint: sh
+          args: scripts/check-deploy-headers.sh
+
+      # Assets go up first and pages only if that succeeded, so a failed
+      # upload never leaves a live page linking to a missing file
+      - name: Split build into assets and pages
+        run: sh scripts/split-deploy-phases.sh "$SOURCE_DIR" deploy-assets deploy-pages
+
+      # A run for an older commit (e.g. a forced run queued behind a newer
+      # push) must not overwrite what the newer commit's run deployed
+      - name: Check this commit is still the tip of master
+        id: tip
+        shell: bash   # runs with pipefail, so a failed git ls-remote fails the step
+        run: |
+          tip=$(git ls-remote --exit-code origin refs/heads/master | cut -f1)
+          if [ -z "$tip" ]; then
+            echo "::error::Could not look up the tip of master"
+            exit 1
+          fi
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Skipping deploy: master is now at $tip, and that commit's run deploys it."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Configure AWS credentials via OIDC
+        if: steps.tip.outputs.current == 'true'
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.S3_REGION }}
           role-session-name: github-actions-deploy-${{ github.run_id }}
-        # This action uses OIDC to assume the IAM role and exports temporary credentials
-        # as environment variables (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN)
 
-      - name: Upload to S3 using go3up with OIDC credentials
-        run: |
-          docker run --rm \
-            -v $(pwd):/workspace \
-            -w /workspace \
-            -e AWS_ACCESS_KEY_ID \
-            -e AWS_SECRET_ACCESS_KEY \
-            -e AWS_SESSION_TOKEN \
-            petems/go3up \
-            /usr/local/bin/go3up -source="$SOURCE_DIR" -region="$S3_REGION" -bucket="$S3_BUCKET" --verbose
-        # go3up reads the temporary OIDC credentials from environment variables
-        # AWS_SESSION_TOKEN proves these are temporary credentials, not static keys
-
-      - name: Save go3up cache
-        uses: actions/cache/save@v6
-        if: always()
+      # Deploy settings (target, headers) live in hugo.yaml. --maxDeletes 0 is
+      # passed here as well as set in hugo.yaml: each phase only sees part of
+      # the site, so the pages phase sees every asset as a delete, and must
+      # never act on that even if the config changes.
+      - name: Deploy assets to S3
+        if: steps.tip.outputs.current == 'true'
+        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
         with:
-          path: .go3up.txt
-          key: go3up-cache-${{ github.sha }}
+          entrypoint: hugo
+          args: deploy --destination deploy-assets --maxDeletes 0 ${{ inputs.force && '--force' || '' }}
+
+      # Logs "Skipping N deletes" for the assets uploaded above. That's expected.
+      - name: Deploy pages to S3
+        if: steps.tip.outputs.current == 'true'
+        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
+        with:
+          entrypoint: hugo
+          args: deploy --destination deploy-pages --maxDeletes 0 ${{ inputs.force && '--force' || '' }}
 
       - name: Deployment complete
+        if: steps.tip.outputs.current == 'true'
         run: |
           echo "✅ Deployment completed successfully!"
           echo "Website URL: https://petersouter.xyz"

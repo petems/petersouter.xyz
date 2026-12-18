@@ -18,6 +18,9 @@ resume/index.html
 
 # Hugo
 public
+# Two-phase deploy folders (scripts/split-deploy-phases.sh)
+deploy-assets
+deploy-pages
 hugo_cache
 .hugo_build.lock
 resources/_gen/

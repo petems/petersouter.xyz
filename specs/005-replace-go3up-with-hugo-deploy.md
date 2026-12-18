@@ -115,7 +115,7 @@ The current deployment pipeline uses a Docker container (`petems/go3up`) to uplo
 -         path: .go3up.txt
 -         key: go3up-cache-${{ github.sha }}
 +     - name: Deploy to S3
-+       run: hugo deploy  # Uses default maxDeletes=256; increase after verifying initial deploy
++       run: hugo deploy  # maxDeletes: 0 in hugo.yaml, so nothing is ever deleted
 ```
 
 ### 3. Clean up go3up artifacts
@@ -142,7 +142,7 @@ Medium -- config changes plus CI workflow update. Should be testable with a `--d
 
 - **IAM permissions**: The existing OIDC IAM role must have `s3:ListBucket`, `s3:GetObject`, `s3:PutObject`, and `s3:DeleteObject` permissions. `go3up` likely required the same, so this should already be in place.
 - **Cache-Control headers**: `go3up` may have been setting different cache headers. The new `deployment.matchers` config should be reviewed to match the desired caching strategy.
-- **Max deletes safety**: `hugo deploy` defaults to 256 max deletes per invocation. Using `--maxDeletes -1` removes this limit. For safety during initial migration, consider leaving the default and only increasing after verification.
+- **Max deletes safety**: `hugo deploy` defaults to 256 max deletes per invocation. This site sets `maxDeletes: 0` in `hugo.yaml` because the bucket still serves legacy URLs and images that aren't in the build, and a deleted object can't be recreated from a rebuild. Never pass a positive `--maxDeletes` (or `-1`) against production.
 - **CloudFront invalidation**: If not configured, the CDN cache will expire naturally based on TTL. Adding the `cloudFrontDistributionID` requires the IAM role to have `cloudfront:CreateInvalidation` permission.
 
 ## Validation
@@ -151,8 +151,9 @@ Medium -- config changes plus CI workflow update. Should be testable with a `--d
 # Dry run to see what would be uploaded/deleted
 hugo deploy --dryRun
 
-# Deploy for real (first time, with delete safety limit)
-hugo deploy --maxDeletes 10
+# Deploy for real (deletes stay off via maxDeletes: 0 in hugo.yaml;
+# don't override it with --maxDeletes)
+hugo deploy
 
 # Verify the site is accessible
 curl -I https://petersouter.xyz

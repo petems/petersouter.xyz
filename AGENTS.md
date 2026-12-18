@@ -56,6 +56,17 @@ gh run watch <run-id>                # Watch active run
 
 Deploys automatically on push to `master`. Monitor at: https://github.com/petems/petersouter.xyz/actions
 
+Deploy notes:
+
+- CI runs `hugo deploy` in Hugo's official image (`ghcr.io/gohugoio/hugo`), because only `withdeploy` builds of Hugo include the deploy command. Locally, check with `hugo version | grep withdeploy` (the Homebrew build has it).
+- S3 headers (Cache-Control, Content-Type, gzip) come from `deployment.matchers` in `hugo.yaml`. Text types are left uncompressed so CloudFront can serve Brotli or gzip.
+- `hugo deploy` only re-uploads files whose contents changed. After changing a header, run the deploy workflow manually with "force" ticked: `gh workflow run deploy.yml -f force=true`. This re-uploads every file in the current build; older files kept in the bucket keep their old headers. Deploys only run from `master`.
+- Deletes are off (`maxDeletes: 0`) because the bucket still serves legacy URLs and images. Never pass a positive `--maxDeletes` against production.
+- `sh scripts/check-deploy-headers.sh` deploys to a local folder (no AWS access) and checks the headers. It also runs in CI on every PR.
+- CI uploads in two phases: assets first (`scripts/split-deploy-phases.sh`), then pages only if the assets succeeded. The pages phase logs "Skipping N deletes" for the assets; that's expected, and both phases pass `--maxDeletes 0` explicitly.
+- Deploy workflow runs go one at a time per branch, queued in trigger order (workflow-level concurrency), and skip writing if the commit is no longer the tip of `master`. A newer run replaces an older waiting one, so a queued forced run can be dropped by a push; re-run it afterwards.
+- AWS only lets `master` assume the deploy role (trust policy in `terraform/github-actions-oidc/main.tf`), and the role has no `s3:DeleteObject`.
+
 ## Content Management — Blog Posts
 
 Posts use **page bundles**. Each post is a directory containing `index.md` and its images:
@@ -172,10 +183,10 @@ public/                # Generated site (not in git)
 ## Architecture
 
 - **Hosting**: S3 (eu-west-1) + CloudFront CDN + Route53 DNS, managed via Terraform in `terraform/s3-website/`
-- **Deployment**: GitHub Actions on push to `master` using OIDC auth (no static AWS keys). Vercel previews for PRs.
+- **Deployment**: GitHub Actions on push to `master` runs `hugo deploy` (config in the `deployment` section of `hugo.yaml`) using OIDC auth (no static AWS keys). Vercel previews for PRs.
 - **Theme**: PaperMod (git submodule). Custom partials in `layouts/partials/`. Extension hook: `layouts/partials/extend_head.html`
 - **URLs**: PrettyURLs via S3 static website hosting + Hugo permalink config (`/:title/`). Blog post URLs resolve to `https://petersouter.xyz/<urlized-title>/`, built from the `title` frontmatter field, not `slug` (no date path segments). For example, the post titled "Quickly testing with dply.co" with `slug = "quick-testing-with-dply"` lives at `/quickly-testing-with-dply.co/`. Changing a published post's title changes its URL. To change URL style, update both `hugo.yaml` and `terraform/s3-website/main.tf`
-- **Custom functionality**: Talks page filter (`layouts/partials/talks-list.html` + `static/js/talks-filter.js`)
+- **Custom functionality**: Talks page filter (`layouts/partials/talks-list.html` + `assets/js/talks-filter.js`)
 
 ## Git Workflow
 
