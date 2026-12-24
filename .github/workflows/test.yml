@@ -56,7 +56,7 @@ jobs:
         run: chmod -R a+rwX "$GITHUB_WORKSPACE"
 
       - name: Check hugo deploy headers
-        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
+        uses: docker://ghcr.io/gohugoio/hugo:v0.173.1
         with:
           entrypoint: sh
           args: scripts/check-deploy-headers.sh

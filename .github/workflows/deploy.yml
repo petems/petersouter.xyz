@@ -83,14 +83,14 @@ jobs:
         run: chmod -R a+rwX "$GITHUB_WORKSPACE"
 
       - name: Build site
-        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
+        uses: docker://ghcr.io/gohugoio/hugo:v0.173.1
         with:
           entrypoint: hugo
           args: --destination ${{ env.SOURCE_DIR }}
 
       # Stop before touching S3 if the deploy headers in hugo.yaml are wrong
       - name: Check hugo deploy headers
-        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
+        uses: docker://ghcr.io/gohugoio/hugo:v0.173.1
         with:
           entrypoint: sh
           args: scripts/check-deploy-headers.sh
@@ -132,7 +132,7 @@ jobs:
       # never act on that even if the config changes.
       - name: Deploy assets to S3
         if: steps.tip.outputs.current == 'true'
-        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
+        uses: docker://ghcr.io/gohugoio/hugo:v0.173.1
         with:
           entrypoint: hugo
           args: deploy --destination deploy-assets --maxDeletes 0 ${{ inputs.force && '--force' || '' }}
@@ -140,7 +140,7 @@ jobs:
       # Logs "Skipping N deletes" for the assets uploaded above. That's expected.
       - name: Deploy pages to S3
         if: steps.tip.outputs.current == 'true'
-        uses: docker://ghcr.io/gohugoio/hugo:v0.168.0
+        uses: docker://ghcr.io/gohugoio/hugo:v0.173.1
         with:
           entrypoint: hugo
           args: deploy --destination deploy-pages --maxDeletes 0 ${{ inputs.force && '--force' || '' }}
